@@ -14,14 +14,18 @@ if "i" in vr("opts")["o"]:
     try:
         vr("i2c", be.devices["i2c"][vr("busn")])
         from bma423 import BMA423
+
         vr("bma", BMA423(vr("i2c")))
-        be.based.run("mknod BMA423")
-        vr("node", be.api.getvar("return"))
+        be.api.setvar("argj", "mknod BMA423")
+        be.api.subscript("/bin/mknod.py")
+        vr("node", be.api.getvar("out"))
+        be.api.setvar("out", None)
         be.api.subscript("/bin/stringproccessing/devid.py")
         vr("bma").acc_range = 3
         be.devices["BMA423"][vr("dev_id")] = vr("bma")
         del BMA423
         dmtex("Created BMA423 sensor")
+
         class temp:
             def __init__(self, bma):
                 self._bma = bma
@@ -29,12 +33,15 @@ if "i" in vr("opts")["o"]:
             @property
             def name(self) -> str:
                 return "BMA423-Temp0"
+
             @property
             def temperature(self) -> float:
                 return float(self._bma.temperature)
 
-        be.based.run("mknod temp")
-        vr("node", be.api.getvar("return"))
+        be.api.setvar("argj", "mknod temp")
+        be.api.subscript("/bin/mknod.py")
+        vr("node", be.api.getvar("out"))
+        be.api.setvar("out", None)
         be.api.subscript("/bin/stringproccessing/devid.py")
         be.devices["temp"][vr("dev_id")] = temp(vr("bma"))
         del temp
